@@ -29,9 +29,15 @@ function collide(maze, p, nx, nz) {
     for (const d of DIRS) {
       if (c.open & d.bit) continue
       const [bx, bz, hx, hz] = wallBox(c, d.bit)
-      // resolve X with the old Z, then Z with the new X
-      if (Math.abs(nx - bx) < hx + R && Math.abs(p.z - bz) < hz + R) nx = nx < bx ? bx - hx - R : bx + hx + R
-      if (Math.abs(nx - bx) < hx + R && Math.abs(nz - bz) < hz + R) nz = nz < bz ? bz - hz - R : bz + hz + R
+      // Each wall blocks only its own axis: north/south walls are horizontal
+      // slabs that block Z, east/west walls are vertical slabs that block X.
+      // Resolving the other axis against a wall is what caused the corner jump
+      // (e.g. an east wall shoving the player north at a corner).
+      if (d.bit === N || d.bit === S) {
+        if (Math.abs(nx - bx) < hx + R && Math.abs(nz - bz) < hz + R) nz = nz < bz ? bz - hz - R : bz + hz + R
+      } else {
+        if (Math.abs(nx - bx) < hx + R && Math.abs(p.z - bz) < hz + R) nx = nx < bx ? bx - hx - R : bx + hx + R
+      }
     }
   }
   return [nx, nz]

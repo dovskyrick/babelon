@@ -4,6 +4,7 @@ import { createMaze } from './maze.js'
 import { pageAt, randomIndex, addressOf, lines, pickWord, LINES } from './babel.js'
 
 const SHOWN = 5 // lines of the page shown in the reader (80 chars each)
+const MIN_OPEN = 450 // ms the reader stays up before walking away can dismiss it
 
 function openPage(book, rng) {
   if (!book.page) {
@@ -53,6 +54,7 @@ export default function App() {
       keys: { current: {} },
       paused: { current: false },
       dismissed: { current: null },
+      openedAt: { current: 0 },
       walked: new Set(['0,0']),
     }
   }
@@ -73,6 +75,7 @@ export default function App() {
     openPage(b, G.maze.rng)
     if (!b.read) { b.read = true; setRead((n) => n + 1) }
     G.paused.current = true
+    G.openedAt.current = performance.now()
     setBook(b)
   }, [G])
 
@@ -82,25 +85,33 @@ export default function App() {
     setBook(null)
   }, [G, book])
 
+  // Walking away (or tapping a movement key) dismisses the reader, but only
+  // after a short grace period so it can't vanish the instant it appears.
+  const closeOnMove = useCallback(() => {
+    if (performance.now() - G.openedAt.current < MIN_OPEN) return
+    close()
+  }, [G, close])
+
   useEffect(() => {
     const down = (e) => {
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
       if (k.startsWith('Arrow')) e.preventDefault()
+      G.keys.current[k] = true
+      if (e.repeat) return // auto-repeat shouldn't dismiss the reader
       if (book) {
         if (k === 'Escape' || k === 'Enter' || k === ' ') { e.preventDefault(); close() }
-        else if (k.startsWith('Arrow') || 'wasd'.includes(k)) close() // walk away to close
+        else if (k.startsWith('Arrow') || 'wasd'.includes(k)) closeOnMove()
       }
-      G.keys.current[k] = true
     }
     const up = (e) => { G.keys.current[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false }
     const blur = () => { G.keys.current = {} }
     window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', blur)
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur) }
-  }, [G, book, close])
+  }, [G, book, close, closeOnMove])
 
   // on-screen arrows for touch devices
   const hold = (k) => ({
-    onPointerDown: (e) => { e.preventDefault(); if (book) close(); G.keys.current[k] = true },
+    onPointerDown: (e) => { e.preventDefault(); if (book) closeOnMove(); G.keys.current[k] = true },
     onPointerUp: () => { G.keys.current[k] = false },
     onPointerLeave: () => { G.keys.current[k] = false },
   })
