@@ -112,6 +112,7 @@ export default function App() {
         <div className="title">Babelon</div>
         <div>Rooms walked <b>{G.walked.size}</b> · Texts read <b>{read}</b></div>
         <div className="hint">Arrow keys or WASD to move. Step onto a glowing text to read it.</div>
+        <div className="back"><a href="./roshach/">Rorschach edition →</a></div>
       </div>
       <div className="pad">
         <button {...hold('ArrowUp')} className="up">▲</button>
