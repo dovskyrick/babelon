@@ -2,7 +2,6 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DIRS, N, E, S, W } from './maze.js'
-import { blotCanvas } from './rorschach.js'
 
 export const CELL = 2        // world units per maze cell
 export const GROW_R = 9      // carve the maze this many cells around the player
@@ -103,19 +102,19 @@ function Book({ b, g }) {
 }
 
 function Painting({ p }) {
-  const texture = useMemo(() => {
-    const tex = new THREE.CanvasTexture(blotCanvas(p.page.text))
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.anisotropy = 4
-    return tex
-  }, [p.page.text])
-  // The north wall's south-facing face: offset a hair toward the camera so it
-  // sits on the wall without z-fighting. A default PlaneGeometry faces +Z.
+  // A minimalist framed poster: two flat rectangles on the north wall's
+  // south-facing face. Walk into the wall to open the inkblot modal.
   return (
-    <mesh position={[p.x * CELL, 0.8, p.y * CELL - CELL / 2 + T / 2 + 0.02]}>
-      <planeGeometry args={[1.25, 0.88]} />
-      <meshBasicMaterial map={texture} side={THREE.DoubleSide} toneMapped={false} />
-    </mesh>
+    <group position={[p.x * CELL, 0.8, p.y * CELL - CELL / 2 + T / 2 + 0.02]}>
+      <mesh position-z={-0.012}>
+        <planeGeometry args={[1.35, 0.98]} />
+        <meshBasicMaterial color="#3d3122" side={THREE.DoubleSide} />
+      </mesh>
+      <mesh>
+        <planeGeometry args={[1.25, 0.88]} />
+        <meshBasicMaterial color="#f3edda" side={THREE.DoubleSide} />
+      </mesh>
+    </group>
   )
 }
 

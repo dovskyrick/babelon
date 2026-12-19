@@ -16,7 +16,8 @@ a deterministic inkblot mapped from the page's characters.
   walk, with a few extra openings for occasional loops. Some cells get a text on the
   floor; others get a Rorschach painting on a permanent wall.
 - `src/rorschach.js`: maps a page's characters to a symmetric arrangement of overlapping
-  Gaussians (ellipses), drawn as an SVG in the reader and as a canvas texture on the wall.
+  Gaussians (ellipses), drawn as an SVG in the reader. On the wall, pages hang as simple
+  framed rectangles.
 - `src/babel.js`: the Library. 25 symbols (22 letters, space, comma, period), 40 lines of
   80 characters per page, 410 pages per volume, 32 volumes per shelf, 5 shelves per wall,
   4 walls per hexagon. A page's position is an integer below 25^3200; its text is that

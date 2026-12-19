@@ -11,7 +11,7 @@
 // pages paint distinct blots.
 //
 // The number of blobs per size tier is fixed in this file (chosen for the fixed
-// 5×80 = 400-character page snippet shown in the reader).
+// 10×80 = 800-character page snippet shown in the reader).
 
 import { ALPHABET } from './babel.js'
 
@@ -72,36 +72,4 @@ export function rorschach(text) {
     }
   }
   return blobs
-}
-
-// Draw the same symmetric inkblot onto a <canvas> (paper background + mirrored
-// ellipses). Used to texture the wall paintings in the 3D scene.
-export function blotCanvas(text, W = 320, H = 220) {
-  const blobs = rorschach(text)
-  const canvas = document.createElement('canvas')
-  canvas.width = W; canvas.height = H
-  const ctx = canvas.getContext('2d')
-  const AXIS = W / 2
-
-  ctx.fillStyle = '#f3edda'
-  ctx.fillRect(0, 0, W, H)
-  for (const b of blobs) {
-    ctx.fillStyle = `rgba(14,11,13,${b.op.toFixed(3)})`
-    const right = { x: AXIS + b.cx * AXIS, y: b.cy * H, ang: b.ang }
-    const left = { x: W - right.x, y: right.y, ang: -b.ang }
-    for (const { x, y, ang } of [right, left]) {
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.rotate(ang)
-      ctx.beginPath()
-      ctx.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.restore()
-    }
-  }
-  // a faint frame so it reads as a painting hung on the wall
-  ctx.strokeStyle = 'rgba(43,33,20,0.55)'
-  ctx.lineWidth = 6
-  ctx.strokeRect(3, 3, W - 6, H - 6)
-  return canvas
 }

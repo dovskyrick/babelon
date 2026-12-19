@@ -87,7 +87,7 @@ export function lines(text) {
   return Array.from({ length: LINES }, (_, i) => text.slice(i * COLS, (i + 1) * COLS))
 }
 
-export const SHOWN = 5 // lines of a page shown together (one snippet / one blot)
+export const SHOWN = 10 // lines of a page shown together (one snippet / one blot)
 
 // A random page snippet: an address plus SHOWN consecutive lines of text.
 // Shared by floor texts and wall paintings so both map the same way.
