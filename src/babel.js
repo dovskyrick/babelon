@@ -87,6 +87,18 @@ export function lines(text) {
   return Array.from({ length: LINES }, (_, i) => text.slice(i * COLS, (i + 1) * COLS))
 }
 
+export const SHOWN = 5 // lines of a page shown together (one snippet / one blot)
+
+// A random page snippet: an address plus SHOWN consecutive lines of text.
+// Shared by floor texts and wall paintings so both map the same way.
+export function randomPage(rng = Math.random) {
+  const index = randomIndex(rng)
+  const all = lines(pageAt(index))
+  const from = Math.floor(rng() * (LINES - SHOWN + 1))
+  const text = all.slice(from, from + SHOWN).join('')
+  return { addr: addressOf(index), from, text }
+}
+
 // Pick a run of `len` consecutive letters (no space or punctuation) inside `s`.
 export function pickWord(s, rng = Math.random) {
   const isL = (ch) => ch >= 'a' && ch <= 'z'

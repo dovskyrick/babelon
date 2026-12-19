@@ -6,6 +6,8 @@
 // frontier dormant until you walk towards it. A few extra openings (BRAID) add
 // occasional loops so dead ends are less punishing.
 
+import { randomPage } from './babel.js'
+
 export const N = 1, E = 2, S = 4, W = 8
 export const DIRS = [
   { bit: N, dx: 0, dy: -1, opp: S },
@@ -13,9 +15,11 @@ export const DIRS = [
   { bit: S, dx: 0, dy: 1, opp: N },
   { bit: W, dx: -1, dy: 0, opp: E },
 ]
+
 const NEWEST = 0.75 // chance to extend the newest branch: higher = longer corridors
 const BRAID = 0.05  // chance a new cell also opens into another carved neighbour
 const BOOK = 0.03   // chance a new cell has a text lying on its floor
+const PAINT = 0.07  // chance a new cell gets a Rorschach painting on its north wall
 
 export const key = (x, y) => x + ',' + y
 
@@ -33,6 +37,7 @@ export function createMaze(seed) {
   const cells = new Map()
   const frontier = new Set() // carved cells that still have uncarved neighbours
   const books = []
+  const paintings = []
 
   const get = (x, y) => cells.get(key(x, y))
   const add = (x, y) => {
@@ -73,10 +78,17 @@ export function createMaze(seed) {
         n.book = { id: books.length, x: n.x + (rng() - 0.5) * 0.5, y: n.y + (rng() - 0.5) * 0.5, rot: rng() * Math.PI, read: false, page: null }
         books.push(n.book)
       }
+      // a painting may hang on the north wall's south-facing face — but only on a
+      // permanent wall (between two already-carved cells), so it never vanishes as
+      // the frontier advances into it
+      if (rng() < PAINT && !(n.open & N) && get(n.x, n.y - 1)) {
+        n.painting = { id: paintings.length, x: n.x, y: n.y, read: false, page: randomPage(rng) }
+        paintings.push(n.painting)
+      }
       live.push(n); born++
     }
     return born
   }
 
-  return { cells, books, get, grow, rng }
+  return { cells, books, paintings, get, grow, rng }
 }

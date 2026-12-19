@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DIRS, N, E, S, W } from './maze.js'
+import { blotCanvas } from './rorschach.js'
 
 export const CELL = 2        // world units per maze cell
 export const GROW_R = 9      // carve the maze this many cells around the player
@@ -101,7 +102,24 @@ function Book({ b, g }) {
   )
 }
 
-function Player({ g, onCell, onBook }) {
+function Painting({ p }) {
+  const texture = useMemo(() => {
+    const tex = new THREE.CanvasTexture(blotCanvas(p.page.text))
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = 4
+    return tex
+  }, [p.page.text])
+  // The north wall's south-facing face: offset a hair toward the camera so it
+  // sits on the wall without z-fighting. A default PlaneGeometry faces +Z.
+  return (
+    <mesh position={[p.x * CELL, 0.8, p.y * CELL - CELL / 2 + T / 2 + 0.02]}>
+      <planeGeometry args={[1.25, 0.88]} />
+      <meshBasicMaterial map={texture} side={THREE.DoubleSide} toneMapped={false} />
+    </mesh>
+  )
+}
+
+function Player({ g, onCell, onBook, onPainting }) {
   const ref = useRef(), lamp = useRef()
   const v = useMemo(() => new THREE.Vector2(), [])
   useFrame(({ camera }, dt) => {
@@ -126,8 +144,26 @@ function Player({ g, onCell, onBook }) {
       const d = Math.hypot(b.x * CELL - p.x, b.y * CELL - p.z)
       if (d < nd) { nd = d; near = b }
     }
-    if (g.dismissed.current && (near !== g.dismissed.current || nd > REARM_D)) g.dismissed.current = null
-    if (near && nd < OPEN_D && near !== g.dismissed.current && !g.paused.current) onBook(near)
+
+    // a painting on this cell's north wall, read by walking into the wall
+    let nearPaint = null
+    const own = g.maze.get(cx, cy)
+    if (own && own.painting && !(own.open & N) && p.z < cy * CELL - CELL / 2 + T / 2 + OPEN_D) {
+      nearPaint = own.painting
+    }
+
+    // a dismissed item re-arms once the player leaves it
+    if (g.dismissed.current) {
+      const d = g.dismissed.current
+      const stillBook = d === near && nd <= REARM_D
+      const stillPaint = d === nearPaint
+      if (!stillBook && !stillPaint) g.dismissed.current = null
+    }
+
+    if (!g.paused.current) {
+      if (nearPaint && nearPaint !== g.dismissed.current) onPainting(nearPaint)
+      else if (near && nd < OPEN_D && near !== g.dismissed.current) onBook(near)
+    }
 
     ref.current.position.set(p.x, 0.65, p.z)
     ref.current.rotation.y = p.face
@@ -146,10 +182,16 @@ function Player({ g, onCell, onBook }) {
   )
 }
 
-export default function Scene({ g, version, onCell, onBook }) {
+export default function Scene({ g, version, onCell, onBook, onPainting }) {
   const books = []
+  const paintings = []
   const [px, py] = g.cell.current
   for (const b of g.maze.books) if (Math.abs(b.x - px) <= VIEW_R && Math.abs(b.y - py) <= VIEW_R) books.push(b)
+  for (const p of g.maze.paintings) {
+    if (Math.abs(p.x - px) > VIEW_R || Math.abs(p.y - py) > VIEW_R) continue
+    if (g.maze.get(p.x, p.y).open & N) continue // its wall opened away since it was hung
+    paintings.push(p)
+  }
   return (
     <Canvas camera={{ position: [0, 15, 8.5], fov: 45 }} onCreated={({ camera }) => camera.lookAt(0, 0, 0)}>
       <color attach="background" args={['#0d0c0a']} />
@@ -158,7 +200,8 @@ export default function Scene({ g, version, onCell, onBook }) {
       <directionalLight position={[4, 12, 6]} intensity={0.5} />
       <Maze g={g} version={version} />
       {books.map((b) => <Book key={b.id} b={b} g={g} />)}
-      <Player g={g} onCell={onCell} onBook={onBook} />
+      {paintings.map((p) => <Painting key={p.id} p={p} />)}
+      <Player g={g} onCell={onCell} onBook={onBook} onPainting={onPainting} />
     </Canvas>
   )
 }
