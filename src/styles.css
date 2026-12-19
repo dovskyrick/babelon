@@ -29,7 +29,7 @@ mark { background: #f2c14e; color: #2a1d08; border-radius: 3px; padding: 0 2px; 
    generated inkblot is drawn prominently on top. */
 .reader.roshach { width: min(560px, 100%); background: #f5f0e4; }
 .blot { position: relative; height: clamp(240px, 46vh, 340px); margin: 14px 0 10px; display: grid; place-items: center; overflow: hidden; }
-.ghost { position: absolute; inset: 0; z-index: 0; color: #dcd7cb; font: 12px/1.5 'Courier New', ui-monospace, monospace; word-break: break-all; overflow: hidden; opacity: .55; user-select: none; pointer-events: none; }
+.ghost { position: absolute; inset: 0; z-index: 0; color: #776e5c; font: 12px/1.5 'Courier New', ui-monospace, monospace; word-break: break-all; overflow: hidden; opacity: .8; user-select: none; pointer-events: none; }
 .blot-svg { position: relative; z-index: 1; width: 100%; height: 100%; }
 
 .pad { position: absolute; right: 16px; bottom: 16px; display: none; grid-template: 'a up b' 52px 'left down right' 52px / 52px 52px 52px; gap: 6px; }
