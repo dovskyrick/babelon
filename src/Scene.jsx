@@ -108,11 +108,11 @@ function Painting({ p }) {
     <group position={[p.x * CELL, 0.8, p.y * CELL - CELL / 2 + T / 2 + 0.02]}>
       <mesh position-z={-0.012}>
         <planeGeometry args={[1.35, 0.98]} />
-        <meshBasicMaterial color="#3d3122" side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#5a4728" side={THREE.DoubleSide} />
       </mesh>
       <mesh>
         <planeGeometry args={[1.25, 0.88]} />
-        <meshBasicMaterial color="#f3edda" side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#c9b184" side={THREE.DoubleSide} />
       </mesh>
     </group>
   )
